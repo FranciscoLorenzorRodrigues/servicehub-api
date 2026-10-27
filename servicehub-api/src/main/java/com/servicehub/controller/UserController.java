@@ -4,7 +4,9 @@ import com.servicehub.model.User;
 import com.servicehub.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
+import com.servicehub.dto.UserRequestDTO;
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.List;
 
 @RestController
@@ -20,12 +22,13 @@ public class UserController {
     // POST: Criar um novo usuário (/api/users)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public User create(@RequestBody User user) {
-        return userService.createUser(user);
+    public User create(@Valid @RequestBody UserRequestDTO request) {
+        return userService.createUser(request);
     }
 
     // GET: Listar todos os usuários (/api/users)
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public List<User> findAll() {
         return userService.findAll();
     }
