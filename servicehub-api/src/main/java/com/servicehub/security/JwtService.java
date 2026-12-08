@@ -1,52 +1,8 @@
-
 package com.servicehub.security;
-
-import com.servicehub.model.User;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.*;
-import org.springframework.stereotype.Service;
-
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
-import java.time.Instant;
-import java.util.Base64;
-
-@Service
-public class JwtService {
-
-    private final JwtEncoder jwtEncoder;
-    private final long expiration;
-
-    public JwtService(
-            @Value("${jwt.secret}") String secret,
-            @Value("${jwt.expiration}") long expiration) {
-
-        byte[] keyBytes = Base64.getDecoder().decode(secret);
-
-        SecretKey key = new SecretKeySpec(keyBytes, "HmacSHA256");
-
-        this.jwtEncoder = new NimbusJwtEncoder(
-                new com.nimbusds.jose.jwk.source.ImmutableSecret<>(key)
-        );
-
-        this.expiration = expiration;
-    }
-
-    public String generateToken(User user) {
-        Instant now = Instant.now();
-
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .subject(user.getEmail())
-                .issuedAt(now)
-                .expiresAt(now.plusMillis(expiration))
-                .claim("role", user.getRole())
-                .build();
-
-        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-
-        return jwtEncoder.encode(
-                JwtEncoderParameters.from(header, claims)
-        ).getTokenValue();
-    }
+import com.servicehub.model.User; import org.springframework.beans.factory.annotation.Value; import org.springframework.security.oauth2.jose.jws.MacAlgorithm; import org.springframework.security.oauth2.jwt.*; import org.springframework.stereotype.Service; import javax.crypto.SecretKey; import javax.crypto.spec.SecretKeySpec; import java.time.Instant; import java.util.Base64; import java.util.List;
+@Service public class JwtService {
+ private final JwtEncoder encoder; private final long expiration;
+ public JwtService(@Value("${jwt.secret}") String secret,@Value("${jwt.expiration:86400000}") long expiration){byte[] bytes=decodeSecret(secret);this.encoder=new NimbusJwtEncoder(new com.nimbusds.jose.jwk.source.ImmutableSecret<>(new SecretKeySpec(bytes,"HmacSHA256")));this.expiration=expiration;}
+ private static byte[] decodeSecret(String secret){try{byte[] b=Base64.getDecoder().decode(secret);if(b.length<32)throw new IllegalStateException("JWT_SECRET deve conter ao menos 32 bytes.");return b;}catch(IllegalArgumentException e){byte[] b=secret.getBytes(java.nio.charset.StandardCharsets.UTF_8);if(b.length<32)throw new IllegalStateException("JWT_SECRET deve conter ao menos 32 bytes.");return b;}}
+ public String generateToken(User u){Instant now=Instant.now();JwtClaimsSet claims=JwtClaimsSet.builder().subject(u.getEmail()).issuedAt(now).expiresAt(now.plusMillis(expiration)).claim("uid",u.getId()).claim("roles",List.of(u.getRole())).build();return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(),claims)).getTokenValue();}
 }

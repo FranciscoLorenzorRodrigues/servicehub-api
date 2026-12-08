@@ -1,0 +1,3 @@
+package com.servicehub.dto;
+import com.servicehub.model.Service; import java.math.BigDecimal; import java.time.LocalDateTime;
+public record ServiceResponseDTO(Long id,String title,String description,BigDecimal price,String category,Long providerId,String providerName,boolean active,LocalDateTime createdAt,LocalDateTime updatedAt){public static ServiceResponseDTO from(Service s){return new ServiceResponseDTO(s.getId(),s.getTitle(),s.getDescription(),s.getPrice(),s.getCategory().name(),s.getProvider().getId(),s.getProvider().getFullName(),Boolean.TRUE.equals(s.getIsActive()),s.getCreatedAt(),s.getUpdatedAt());}}

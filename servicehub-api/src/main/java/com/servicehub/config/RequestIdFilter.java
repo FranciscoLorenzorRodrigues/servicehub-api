@@ -1,0 +1,3 @@
+package com.servicehub.config;
+import jakarta.servlet.*;import jakarta.servlet.http.*;import org.springframework.stereotype.Component;import org.springframework.web.filter.OncePerRequestFilter;import java.io.IOException;import java.util.UUID;import java.util.regex.Pattern;
+@Component public class RequestIdFilter extends OncePerRequestFilter {private static final Pattern VALID=Pattern.compile("[A-Za-z0-9._-]{1,80}");@Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)throws ServletException,IOException{String id=req.getHeader("X-Request-Id");if(id==null||!VALID.matcher(id).matches())id=UUID.randomUUID().toString();res.setHeader("X-Request-Id",id);chain.doFilter(req,res);}}

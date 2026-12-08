@@ -1,0 +1,3 @@
+package com.servicehub.controller;
+import com.servicehub.dto.ReviewResponseDTO;import com.servicehub.exception.ResourceNotFoundException;import com.servicehub.repository.ReviewRepository;import org.springframework.web.bind.annotation.*;
+@RestController @RequestMapping("/api/v1/reviews") public class ReviewController {private final ReviewRepository reviews;public ReviewController(ReviewRepository r){reviews=r;}@GetMapping("/{id}") public ReviewResponseDTO get(@PathVariable Long id){return ReviewResponseDTO.from(reviews.findById(id).orElseThrow(()->new ResourceNotFoundException("Avaliação não encontrada.")));}}

@@ -1,18 +1,22 @@
 
 package com.servicehub.service;
 
+import com.servicehub.exception.InvalidCredentialsException;
 import com.servicehub.dto.UserRequestDTO;
+import com.servicehub.dto.LoginRequestDTO;
+import com.servicehub.model.User;
+import com.servicehub.repository.UserRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import com.servicehub.model.User;
-import com.servicehub.dto.LoginRequestDTO;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
 import java.util.Optional;
+
 import static org.mockito.Mockito.*;
-import com.servicehub.repository.UserRepository;
 
 class UserServiceTest {
 
@@ -49,6 +53,7 @@ class UserServiceTest {
 
     @Test
     void deveRejeitarLoginComSenhaIncorreta() {
+
         User user = new User();
         user.setEmail("teste@example.com");
         user.setPasswordHash(
@@ -56,7 +61,7 @@ class UserServiceTest {
         );
         user.setIsActive(true);
 
-        when(userRepository.findByEmail("teste@example.com"))
+        when(userRepository.findByEmailIgnoreCase("teste@example.com"))
                 .thenReturn(Optional.of(user));
 
         LoginRequestDTO request = new LoginRequestDTO(
@@ -65,9 +70,8 @@ class UserServiceTest {
         );
 
         Assertions.assertThrows(
-                IllegalArgumentException.class,
+                InvalidCredentialsException.class,
                 () -> userService.authenticate(request)
         );
     }
-
 }

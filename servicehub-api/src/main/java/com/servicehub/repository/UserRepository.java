@@ -1,13 +1,3 @@
 package com.servicehub.repository;
-
-import com.servicehub.model.User;
-import org.springframework.data.jpa.repository.JpaRepository;
-import java.util.Optional;
-
-public interface UserRepository extends JpaRepository<User, Long> {
-
-    // O Spring Data JPA cria a consulta SQL para buscar pelo e-mail automaticamente
-    Optional<User> findByEmail(String email);
-
-    boolean existsByEmail(String email);
-}
+import com.servicehub.model.User; import java.util.Optional; import org.springframework.data.jpa.repository.JpaRepository;
+public interface UserRepository extends JpaRepository<User,Long> { Optional<User> findByEmailIgnoreCase(String email); boolean existsByEmailIgnoreCase(String email); long countByRoleAndIsActiveTrue(String role); Optional<User> findByEmail(String email); boolean existsByEmail(String email); }

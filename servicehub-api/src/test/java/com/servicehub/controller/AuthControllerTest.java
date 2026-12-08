@@ -32,7 +32,7 @@ class AuthControllerTest {
                 .standaloneSetup(new AuthController(userService, jwtService))
                 .build();
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -41,7 +41,7 @@ class AuthControllerTest {
                                 }
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").value("token-teste"));
+                .andExpect(jsonPath("$.accessToken").value("token-teste"));
 
         verify(userService).authenticate(any());
         verify(jwtService).generateToken(user);

@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.iml
+*.log
+.DS_Store
+servicehub-api/target/
+servicehub-api/.mvn/wrapper/maven-wrapper.jar
+
+servicehub-api/classpath.txt

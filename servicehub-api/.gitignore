@@ -33,3 +33,9 @@ build/
 .vscode/
 
 .DS_Store
+
+# Segredos e configurações locais
+.env
+.env.*
+!.env.example
+*.log
